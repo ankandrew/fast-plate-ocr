@@ -4,6 +4,7 @@ defined in a `conftest.py` can be used by any test in that package without needi
 (pytest will automatically discover them).
 """
 
+import csv
 import pathlib
 import tempfile
 import textwrap
@@ -11,7 +12,6 @@ from collections.abc import Iterator
 
 import cv2
 import numpy as np
-import pandas as pd
 import pytest
 
 
@@ -32,9 +32,12 @@ def dummy_dataset() -> Iterator[pathlib.Path]:
             cv2.imwrite(str(img_path), img)
             rel_paths.append(str(img_path.relative_to(root)))
 
-        annotations = pd.DataFrame({"image_path": rel_paths, "plate_text": ["ABC123", "XYZ987", "CAR007"]})
         csv_path = root / "annotations.csv"
-        annotations.to_csv(csv_path, index=False)
+        with csv_path.open("w", newline="", encoding="utf-8") as csv_file:
+            writer = csv.writer(csv_file)
+            writer.writerow(["image_path", "plate_text"])
+            for rel_path, plate_text in zip(rel_paths, ["ABC123", "XYZ987", "CAR007"], strict=True):
+                writer.writerow([rel_path, plate_text])
 
         yield csv_path
 
