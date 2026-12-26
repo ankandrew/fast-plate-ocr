@@ -66,7 +66,8 @@ def safe_write(
     Context manager for safe file writing.
 
     Opens the specified file for writing and yields a file object.
-    If an exception occurs during writing, the file is removed before raising the exception.
+    If writing is interrupted by an exception (including ``KeyboardInterrupt``), the file is removed
+    before the exception is re-raised, so no partial file is left behind.
 
     Args:
         file: Path to the file to write.
@@ -80,6 +81,6 @@ def safe_write(
     try:
         with open(file, mode, encoding=encoding, **kwargs) as f:
             yield f
-    except Exception as e:
+    except BaseException:
         Path(file).unlink(missing_ok=True)
-        raise e
+        raise
