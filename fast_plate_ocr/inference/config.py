@@ -85,4 +85,7 @@ class PlateConfig:  # pylint: disable=too-many-instance-attributes
         """
         with open(path, encoding="utf-8") as f_in:
             data = yaml.safe_load(f_in)
+        # YAML has no tuple type, so an RGB padding color is loaded as a list
+        if isinstance(data.get("padding_color"), list):
+            data["padding_color"] = tuple(data["padding_color"])
         return cls(**data)
