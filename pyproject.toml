@@ -28,7 +28,8 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13"
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
     "numpy",
@@ -39,7 +40,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-onnx = ["onnxruntime"]
+onnx = [
+    "onnxruntime<1.24; python_version < '3.11'",
+    "onnxruntime; python_version >= '3.11'",
+]
 onnx-gpu = ["onnxruntime-gpu"]
 onnx-openvino = ["onnxruntime-openvino"]
 onnx-directml = ["onnxruntime-directml"]

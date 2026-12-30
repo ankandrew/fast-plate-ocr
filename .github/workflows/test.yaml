@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: [ '3.10', '3.11', '3.12' ]
+        python-version: [ '3.10', '3.11', '3.12', '3.13' ]
         os: [ 'ubuntu-latest' ]
     runs-on: ${{ matrix.os }}
     steps:
@@ -32,3 +32,27 @@ jobs:
 
       - name: Run tests
         run: make test
+
+  test-inference:
+    name: Test Inference
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: [ '3.14' ]
+        os: [ 'ubuntu-latest' ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "latest"
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+
+      - name: Install inference dependencies
+        run: uv sync --locked --all-groups --extra onnx
+
+      - name: Run inference tests
+        run: uv run --no-sync pytest test/fast_lp_ocr/core/ test/fast_lp_ocr/inference/
